@@ -52,3 +52,15 @@
   .sim-mobile-tools .trace-zoom{gap:4px;margin-bottom:3px;flex-wrap:wrap}
   .sim-mobile-tools .trace-zoom button{min-height:32px;padding:3px 8px}
 }
+
+/* This wrapper exists only in the desktop editing layout. */
+.sim-desktop-editor .sim-live-preview {position:static;box-shadow:none}
+@media(min-width:1100px){
+  .sim-workspace:has(.sim-desktop-editor){grid-template-columns:minmax(230px,24%) minmax(0,1fr)}
+  .sim-desktop-editor{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:start;gap:16px}
+  .sim-desktop-editor .sim-adjustments{margin-top:0;min-width:0}
+  .sim-desktop-editor .sim-adjust-grid{grid-template-columns:minmax(0,1fr)}
+  .sim-desktop-editor .sim-stage #preview{max-height:30dvh}
+}
+#add-contour-point[hidden]{display:none}
+#add-contour-point[aria-pressed=true]{background:#66439c;color:white}
