@@ -284,7 +284,6 @@
     if(layered){ctx=baseCtx;ctx.save();clipPrint(ctx);if(noWhite)ctx.globalCompositeOperation='multiply';if(finish==='relief'){ctx.shadowColor='rgba(0,0,0,.6)';ctx.shadowBlur=Math.max(2,w/230);ctx.shadowOffsetX=w/420;ctx.shadowOffsetY=w/420}if(perspective){if(perspectiveLayer.width!==w||perspectiveLayer.height!==h){perspectiveLayer.width=w;perspectiveLayer.height=h}const pc=perspectiveLayer.getContext('2d');pc.clearRect(0,0,w,h);drawPerspective(ink,pc,px,py);ctx.drawImage(perspectiveLayer,0,0)}else ctx.drawImage(ink,0,0);ctx.restore()}
   }
   function setObject(img,isDemo){object=img;demo=isDemo;outline=null;holes=[];trace=null;resetTraceView();maskUI();const scale=Math.min(1,1800/Math.max(imageWidth(img),imageHeight(img)));canvas.width=Math.max(1,Math.round(imageWidth(img)*scale));canvas.height=Math.max(1,Math.round(imageHeight(img)*scale));fitPreview();defaults();syncLayer();history=[];historyIndex=-1;showAfter();commitHistory()}
-  async function init(){try{const version=objectVersion,img=await loadImage('assets/uv-erine-before.webp');if(version===objectVersion)setObject(img,true)}catch{status('Importez une photo de votre objet pour commencer.')}}
   async function importPhoto(kind,file){if(!file)return;const version=kind==='object'?++objectVersion:++designVersion;const current=()=>version===(kind==='object'?objectVersion:designVersion);try{importStatus(kind,'Chargement de la photo…');const img=await loadFile(file);if(!current())return;if(kind==='object'){if(demo&&mode==='text'&&$('print-text').value==='VOTRE LOGO')$('print-text').value='';setObject(img,false);status('Photo 1 chargée. Sélectionnez maintenant le visuel à imprimer.')}else{design=img;mode='image';showAfter();status('Photo 2 chargée : le visuel est appliqué sur votre objet.')}importStatus(kind,'✓ Photo chargée : '+(file.name||'image copiée'),true,false,img)}catch(err){if(current()){importStatus(kind,err.message,false,true);status(err.message);$(kind+'-file').value=''}}}
   for(const kind of ['object','design']){
     const input=$(kind+'-file'),drop=$(kind+'-drop');input.addEventListener('change',()=>importPhoto(kind,input.files[0]));
@@ -410,5 +409,6 @@
     $('quote-submit').disabled=true;$('quote-submit').textContent='Envoi de la demande…';
   });
   if(new URLSearchParams(location.search).get('devis')==='envoye')status('Merci ! Votre demande de devis a été transmise au service d’envoi.');
-  maskUI();defaults();init();
+  maskUI();defaults();
+  status('Importez une photo de votre objet pour commencer.');
 })();
