@@ -191,7 +191,7 @@
   const fontFamily=()=>fonts[$('font-family').value]||fonts.modern;
   function pathOf(points){const p=new Path2D();points.forEach((v,i)=>{const x=v.x*canvas.width,y=v.y*canvas.height;i?p.lineTo(x,y):p.moveTo(x,y)});p.closePath();return p}
   function clipPrint(c){if(outline)c.clip(pathOf(outline));for(const hole of holes){const p=new Path2D();p.rect(0,0,canvas.width,canvas.height);p.addPath(pathOf(hole));c.clip(p,'evenodd')}}
-  function maskUI(){validatePreview.disabled=!!trace;motifTools.hidden=!!trace;const active=!!trace,editing=trace?.kind==='edit';$('auto-select').disabled=active;for(const id of ['mask-done','mask-cancel'])$(id).hidden=!active;$('mask-undo').hidden=!active||editing;$('mask-done').disabled=!trace||(!editing&&trace.points.length<3);$('mask-undo').disabled=!trace||!trace.points.length;$('mask-outline').disabled=active;$('mask-hole').disabled=active||!outline;$('mask-edit').disabled=active||!outline;$('mask-clear').disabled=active||!outline;$('result').querySelector('.sim-stage').classList.toggle('is-tracing',active);$('mask-status').textContent=editing?'Glissez un point rouge pour le déplacer. Pour le supprimer, maintenez le doigt immobile ou faites un clic droit. Puis validez.':active?`${trace.kind==='outline'?'Contour':'Zone à exclure'} : ${trace.points.length} point(s). Touchez pour ajouter, glissez pour déplacer. Appui long ou clic droit sur un point pour le supprimer.`:outline?`Contour actif · ${holes.length} zone(s) exclue(s).`:'Aucune zone définie : motif libre.'}
+  function maskUI(){validatePreview.disabled=!!trace;motifTools.hidden=!!trace;const active=!!trace,editing=trace?.kind==='edit';$('auto-select').disabled=active;for(const id of ['mask-done','mask-cancel'])$(id).hidden=!active;$('mask-undo').hidden=!active||editing;$('mask-done').disabled=!trace||(!editing&&trace.points.length<3);$('mask-undo').disabled=!trace||!trace.points.length;$('mask-outline').disabled=active;$('mask-hole').disabled=active||!outline;$('mask-edit').disabled=active||!outline;$('mask-clear').disabled=active||!outline;$('result').querySelector('.sim-stage').classList.toggle('is-tracing',active);$('mask-status').textContent=editing?'Glissez un point rouge pour le déplacer. Pour supprimer un point, maintenez-le immobile 1,5 s puis relâchez, ou faites un clic droit. Confirmez la suppression.':active?`${trace.kind==='outline'?'Contour':'Zone à exclure'} : ${trace.points.length} point(s). Touchez pour ajouter, glissez pour déplacer. Pour supprimer un point, maintenez-le immobile 1,5 s puis relâchez, ou faites un clic droit. Une confirmation sera demandée.`:outline?`Contour actif · ${holes.length} zone(s) exclue(s).`:'Aucune zone définie : motif libre.'}
   function traceGuides(){
     if(!trace)return;
     const w=canvas.width,h=canvas.height,c=baseCtx,scale=w/(canvas.getBoundingClientRect().width||w)/traceZoom,radius=4.5*scale;
@@ -345,32 +345,36 @@
       $('mask-status').textContent = 'Gardez au moins trois points pour fermer ce contour.';
       return;
     }
+    if (!window.confirm('Supprimer ce point du contour ?')) return;
     shape.splice(shape.indexOf(point), 1);
     maskUI();
     render();
   }
-  function startPointHold(event, drag) {
-    if (event.pointerType === 'mouse' || drag.fresh) return;
-    drag.startX = event.clientX;
-    drag.startY = event.clientY;
-    drag.hold = setTimeout(() => {
-      if (traceDrag !== drag || traceTouches.size !== 1) return;
-      cancelPoint();
+  function finishTraceDrag(event, drag) {
+    if (drag.fresh) {
+      trace.points.push(drag.point);
+      return;
+    }
+    const distance = Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY);
+    if (event.pointerType !== 'mouse' && !drag.moved && distance <= 7 && event.timeStamp - drag.startedAt >= 1500) {
       deleteTracePoint(drag.point);
-      render();
-    }, 600);
+    }
   }
   canvas.addEventListener('contextmenu', event => {
-    if (trace) event.preventDefault();
+    if (!trace) return;
+    event.preventDefault();
+    if (event.button !== 2 || (event.pointerType && event.pointerType !== 'mouse') || traceTouches.size) return;
+    const target = findTracePoint(event);
+    if (target) deleteTracePoint(target);
   });
-  canvas.addEventListener('pointerdown', event => {
+    canvas.addEventListener('pointerdown', event => {
     if (!trace || event.button !== 2 || traceTouches.size) return;
     const point = findTracePoint(event);
     if (point) { event.preventDefault(); deleteTracePoint(point); }
   });
-  canvas.addEventListener('pointerdown',e=>{if(!object||e.button!==0||pointers.size>=2)return;if(trace){if(traceTouches.size>=2)return;traceTouches.set(e.pointerId,point(e));canvas.setPointerCapture(e.pointerId);if(traceTouches.size===2){cancelPoint();const g=pinchGeometry();pinch={...g,z:traceZoom,anchorX:(g.x-traceX)/traceZoom,anchorY:(g.y-traceY)/traceZoom};render();return}if(pinch)return;const at=tracePoint(e,canvas.getBoundingClientRect());let nearest=findTracePoint(e);const fresh=!nearest;if(fresh&&trace.kind==='edit')return;nearest=nearest||at;traceDrag={id:e.pointerId,point:nearest,fresh,original:{...nearest},dx:nearest.x-at.x,dy:nearest.y-at.y};startPointHold(e,traceDrag);render();magnify(nearest,e);return}if(!pointers.size)commitHistory();pointers.set(e.pointerId,point(e));canvas.setPointerCapture(e.pointerId);if(pointers.size===2){if(gesture&&!panPhoto&&!before)setPosition(gesture.x0,gesture.y0);const g=geometry(),r=canvas.getBoundingClientRect();const x=(g.x-r.left)/r.width,y=(g.y-r.top)/r.height;photoPinch={z:traceZoom,d:g.distance,anchorX:(x-traceX)/traceZoom,anchorY:(y-traceY)/traceZoom};render()}else{photoPinch=null;startGesture()}});
-  canvas.addEventListener('pointermove',e=>{if(trace){if(!traceTouches.has(e.pointerId))return;traceTouches.set(e.pointerId,point(e));if(pinch){const g=pinchGeometry();if(g){traceZoom=clamp(pinch.z*g.d/Math.max(1,pinch.d),1,6);traceX=clamp(g.x-pinch.anchorX*traceZoom,1-traceZoom,0);traceY=clamp(g.y-pinch.anchorY*traceZoom,1-traceZoom,0);zoomBar.children[1].textContent=`Photo ${Math.round(traceZoom*100)} %`;render()}return}if(traceDrag?.id===e.pointerId){if(traceDrag.hold && Math.hypot(e.clientX-traceDrag.startX,e.clientY-traceDrag.startY)>7){clearTimeout(traceDrag.hold);traceDrag.hold=null}const at=tracePoint(e,canvas.getBoundingClientRect());traceDrag.point.x=clamp(at.x+traceDrag.dx,0,1);traceDrag.point.y=clamp(at.y+traceDrag.dy,0,1);render();magnify(traceDrag.point,e)}return}if(!pointers.has(e.pointerId)||!gesture)return;pointers.set(e.pointerId,point(e));const g=geometry(),r=canvas.getBoundingClientRect();if(photoPinch){if(pointers.size===2){const x=(g.x-r.left)/r.width,y=(g.y-r.top)/r.height;traceZoom=clamp(photoPinch.z*g.distance/Math.max(1,photoPinch.d),1,6);traceX=clamp(x-photoPinch.anchorX*traceZoom,1-traceZoom,0);traceY=clamp(y-photoPinch.anchorY*traceZoom,1-traceZoom,0);render()}return}if(panPhoto||before){traceX=clamp(gesture.viewX+(g.x-gesture.x)/r.width,1-traceZoom,0);traceY=clamp(gesture.viewY+(g.y-gesture.y)/r.height,1-traceZoom,0)}else{setPosition(gesture.x0+(g.x-gesture.x)/r.width/traceZoom*100,gesture.y0+(g.y-gesture.y)/r.height/traceZoom*100);updateValues()}render()});
-  const endGesture=e=>{if(traceTouches.delete(e.pointerId)){if(traceDrag?.id===e.pointerId){if(e.type==='pointerup'){if(traceDrag.fresh)trace.points.push(traceDrag.point);traceDrag=null;}else cancelPoint();loupe.hidden=true;maskUI();render()}if(!traceTouches.size)pinch=null;return}if(pointers.delete(e.pointerId)){startGesture();if(!pointers.size){photoPinch=null;syncLayer();updateLayerUI();commitHistory()}}};
+  canvas.addEventListener('pointerdown',e=>{if(!object||e.button!==0||pointers.size>=2)return;if(trace){if(traceTouches.size>=2)return;traceTouches.set(e.pointerId,point(e));canvas.setPointerCapture(e.pointerId);if(traceTouches.size===2){cancelPoint();const g=pinchGeometry();pinch={...g,z:traceZoom,anchorX:(g.x-traceX)/traceZoom,anchorY:(g.y-traceY)/traceZoom};render();return}if(pinch)return;const at=tracePoint(e,canvas.getBoundingClientRect());let nearest=findTracePoint(e);const fresh=!nearest;if(fresh&&trace.kind==='edit')return;nearest=nearest||at;traceDrag={id:e.pointerId,point:nearest,fresh,original:{...nearest},dx:nearest.x-at.x,dy:nearest.y-at.y};Object.assign(traceDrag,{startX:e.clientX,startY:e.clientY,startedAt:e.timeStamp,moved:false});render();magnify(nearest,e);return}if(!pointers.size)commitHistory();pointers.set(e.pointerId,point(e));canvas.setPointerCapture(e.pointerId);if(pointers.size===2){if(gesture&&!panPhoto&&!before)setPosition(gesture.x0,gesture.y0);const g=geometry(),r=canvas.getBoundingClientRect();const x=(g.x-r.left)/r.width,y=(g.y-r.top)/r.height;photoPinch={z:traceZoom,d:g.distance,anchorX:(x-traceX)/traceZoom,anchorY:(y-traceY)/traceZoom};render()}else{photoPinch=null;startGesture()}});
+  canvas.addEventListener('pointermove',e=>{if(trace){if(!traceTouches.has(e.pointerId))return;traceTouches.set(e.pointerId,point(e));if(pinch){const g=pinchGeometry();if(g){traceZoom=clamp(pinch.z*g.d/Math.max(1,pinch.d),1,6);traceX=clamp(g.x-pinch.anchorX*traceZoom,1-traceZoom,0);traceY=clamp(g.y-pinch.anchorY*traceZoom,1-traceZoom,0);zoomBar.children[1].textContent=`Photo ${Math.round(traceZoom*100)} %`;render()}return}if(traceDrag?.id===e.pointerId){if(Math.hypot(e.clientX-traceDrag.startX,e.clientY-traceDrag.startY)>7)traceDrag.moved=true;const at=tracePoint(e,canvas.getBoundingClientRect());traceDrag.point.x=clamp(at.x+traceDrag.dx,0,1);traceDrag.point.y=clamp(at.y+traceDrag.dy,0,1);render();magnify(traceDrag.point,e)}return}if(!pointers.has(e.pointerId)||!gesture)return;pointers.set(e.pointerId,point(e));const g=geometry(),r=canvas.getBoundingClientRect();if(photoPinch){if(pointers.size===2){const x=(g.x-r.left)/r.width,y=(g.y-r.top)/r.height;traceZoom=clamp(photoPinch.z*g.distance/Math.max(1,photoPinch.d),1,6);traceX=clamp(x-photoPinch.anchorX*traceZoom,1-traceZoom,0);traceY=clamp(y-photoPinch.anchorY*traceZoom,1-traceZoom,0);render()}return}if(panPhoto||before){traceX=clamp(gesture.viewX+(g.x-gesture.x)/r.width,1-traceZoom,0);traceY=clamp(gesture.viewY+(g.y-gesture.y)/r.height,1-traceZoom,0)}else{setPosition(gesture.x0+(g.x-gesture.x)/r.width/traceZoom*100,gesture.y0+(g.y-gesture.y)/r.height/traceZoom*100);updateValues()}render()});
+  const endGesture=e=>{if(traceTouches.delete(e.pointerId)){if(traceDrag?.id===e.pointerId){if(e.type==='pointerup'){const drag=traceDrag;traceDrag=null;finishTraceDrag(e,drag);}else cancelPoint();loupe.hidden=true;maskUI();render()}if(!traceTouches.size)pinch=null;return}if(pointers.delete(e.pointerId)){startGesture();if(!pointers.size){photoPinch=null;syncLayer();updateLayerUI();commitHistory()}}};
   canvas.addEventListener('wheel',e=>{if(!object)return;e.preventDefault();const r=canvas.getBoundingClientRect();viewAt(traceZoom*Math.exp(-e.deltaY*.003),(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height);render()},{passive:false});
   canvas.addEventListener('pointerup',endGesture);canvas.addEventListener('pointercancel',endGesture);canvas.addEventListener('lostpointercapture',endGesture);
   $('download').addEventListener('click',()=>{if(!object){status('Importez d’abord votre objet.');return}render(true);canvas.toBlob(blob=>{if(!blob){status('Impossible de créer le fichier.');return}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='laser-matieres-apercu.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);status('Aperçu préparé. Vous pourrez le joindre à votre demande de devis.')},'image/png');render()});
