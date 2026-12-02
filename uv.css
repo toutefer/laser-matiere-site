@@ -1,0 +1,39 @@
+/* UV-first editorial layout; photographs are real workshop projects. */
+.uv-hero{background:radial-gradient(ellipse at 81% 42%,#133d56a8,transparent 64%),radial-gradient(ellipse at 92% 85%,#7b234928,transparent 40%);padding-top:62px;padding-bottom:65px}
+.uv-hero h1{font-size:clamp(45px,5.15vw,78px)}
+.uv-hero-grid{height:480px;grid-template-columns:1.02fr 1fr;grid-template-rows:1fr 1.35fr;transform:none}
+.uv-hero-grid figure{border:1px solid #3c5163;box-shadow:0 12px 25px #0006}
+.uv-hero-grid .photo-main img{object-position:55% center;object-fit:cover}
+.uv-hero-grid .hero-custom img{object-position:50% 53%}
+.hero-label{margin:-20px 15px 0 27%;border-color:#42768a}
+.transformations{padding-top:60px;padding-bottom:66px}
+.compare-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.compare{background:#141e2a;border:1px solid #304252;border-radius:11px;overflow:hidden}
+.compare-pair{display:grid;grid-template-columns:1fr 1fr;gap:2px;background:#263849}
+.compare-photo{border:0;display:block;background:#111a24;position:relative;height:245px;padding:0;overflow:hidden;color:white;text-align:left}
+.compare-photo img{height:100%;width:100%;object-fit:cover;display:block;transition:transform .25s}
+.compare-photo:hover img{transform:scale(1.04)}
+.compare-photo span{position:absolute;left:8px;top:9px;border:1px solid #b3c6d64d;border-radius:4px;background:#131921df;color:#f1f7fc;padding:6px 8px;font-size:10px;font-weight:800;letter-spacing:.12em}
+.compare-photo:nth-child(2) span{background:#56d7ff;color:#102537;border-color:#56d7ff}
+.compare:first-child .compare-photo img{object-fit:contain;background:#212c37}
+.compare-body{padding:20px}
+.compare-body h3{font-size:19px;line-height:1.2;margin:9px 0 8px}
+.compare-body p:not(.kicker){font-size:13px}
+.center-action{text-align:center;margin-top:25px}
+.uv-tech{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);align-items:center;gap:45px;margin:0 max(5vw,24px);max-width:none;padding:38px;background:linear-gradient(135deg,#132b3c,#111b29);border:1px solid #34566d;border-radius:12px}
+.tech-picture{position:relative;height:365px;background:#080d15;border-radius:9px;overflow:hidden;border:1px solid #4a5d6c}
+.tech-picture img{width:100%;height:100%;object-fit:cover;object-position:50% 55%}
+.tech-caption{position:absolute;bottom:14px;left:14px;background:#0b1824df;padding:10px 12px;border-radius:4px;font-size:10px;font-weight:800;letter-spacing:.1em}
+.tech-content p:not(.kicker){margin:17px 0}
+.tech-products{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}
+.tech-products span{border:1px solid #436577;background:#142737;padding:7px 11px;border-radius:5px;color:#c5dcf0;font-size:11px;font-weight:650}
+.secondary-expertise .service-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.secondary-expertise .service{display:grid;grid-template-columns:.85fr 1fr}
+.secondary-expertise .service-img{height:100%;min-height:190px}
+.secondary-expertise .service-body{padding:21px}
+.secondary-expertise .service p{min-height:0}
+.uv-work{border-color:#41768b}
+.tablet-work img{object-fit:contain;background:#27323c}
+@media(max-width:1000px){.uv-hero-grid{height:370px}.compare-photo{height:195px}.compare-body{padding:15px}.uv-tech{gap:24px;padding:26px}.tech-picture{height:330px}.secondary-expertise .service{display:block}.secondary-expertise .service-img{height:170px;min-height:0}}
+@media(max-width:760px){.uv-hero{padding:30px 18px 28px}.uv-hero h1{font-size:clamp(40px,9.4vw,62px)}.uv-hero-grid{height:345px}.hero-label{margin:-13px 8px 0 20%}.hero-meta{gap:10px;font-size:9px}.transformations{padding-top:42px;padding-bottom:42px}.compare-grid{grid-template-columns:1fr}.compare-photo{height:260px}.compare:first-child .compare-photo{height:190px}.uv-tech{display:block;padding:20px;margin:0 18px}.tech-picture{height:245px;margin-bottom:24px}.tech-content h2{font-size:32px}.secondary-expertise .service-grid{grid-template-columns:1fr}.secondary-expertise .service{display:grid;grid-template-columns:.8fr 1fr}.secondary-expertise .service-img{height:100%;min-height:170px}.secondary-expertise .service-body{padding:14px}.secondary-expertise .service h3{font-size:20px}.secondary-expertise .service p{font-size:12px}}
+@media(max-width:380px){.compare-photo{height:215px}.uv-hero-grid{height:300px}.secondary-expertise .service{display:block}.secondary-expertise .service-img{height:180px}}

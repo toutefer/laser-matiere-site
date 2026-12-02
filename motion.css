@@ -1,0 +1,59 @@
+/* The animation is part of the existing brand mark, never a separate player. */
+.brand-symbol{position:relative;display:grid;place-items:center;width:56px;height:56px;flex:0 0 56px;overflow:hidden;border-radius:50%}
+.brand .brand-symbol img{width:100%;height:100%;object-fit:contain;display:block}
+.brand-symbol video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;clip-path:circle(49%);opacity:0;transition:opacity .25s;pointer-events:none}
+.brand-symbol.is-animating video{opacity:1}
+.brand-symbol::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;opacity:0;mask-image:url("assets/logo.png");mask-size:contain;mask-position:center;mask-repeat:no-repeat;-webkit-mask-image:url("assets/logo.png");-webkit-mask-size:contain;-webkit-mask-position:center;-webkit-mask-repeat:no-repeat;background:linear-gradient(112deg,transparent 35%,#7bcfff35 45%,#e9faffd9 50%,#73bdff55 55%,transparent 65%);background-size:230% 100%;background-position:140% 0;mix-blend-mode:screen;animation:brand-glint 7s ease-in-out 4.2s infinite}
+.brand-symbol.is-animating::after{opacity:0;animation-play-state:paused}
+@keyframes brand-glint{0%{background-position:140% 0;opacity:0}7%{opacity:.9}25%{background-position:-40% 0;opacity:.8}31%,100%{background-position:-40% 0;opacity:0}}
+.uv-hero{padding-top:43px}
+.uv-intro{display:flex;align-items:center;gap:16px;margin-bottom:11px}
+.uv-intro p{margin:0!important;max-width:230px;line-height:1.5}
+.hero-uv-intro{margin-bottom:19px;gap:16px}
+.uv-hero-label{display:grid;gap:6px}
+.uv-hero-label .kicker{max-width:none;color:#c0b1ff;font-size:13px;letter-spacing:.1em}
+.uv-hero-label>span{color:#a2b5ca;font-size:10px;letter-spacing:.11em;font-weight:650}
+.uv-emblem{position:relative;isolation:isolate;width:76px;height:57px;display:grid;place-items:center;overflow:hidden;border:1px solid #8156da99;border-radius:10px;background:radial-gradient(ellipse at 45% 50%,#6644b848,#111f32 72%);box-shadow:0 0 24px #674df323,inset 0 0 14px #764bfa1c;flex-shrink:0;transform:skew(-5deg)}
+.hero-uv-intro .uv-emblem{width:82px;height:62px;border-color:#9b7effb0;box-shadow:0 0 25px #7760ff40,inset 0 0 18px #926aff24}
+.uv-name{position:relative;z-index:1;font-family:Inter,Arial,sans-serif;font-size:28px;font-weight:900;letter-spacing:-.05em;color:#e8e4ff;text-shadow:0 0 7px #a98bff,0 0 15px #5ea7ff}
+.uv-light{position:absolute;inset:0;background:radial-gradient(circle at 40% 50%,#7e5aff36,transparent 70%)}
+.uv-ray{position:absolute;z-index:2;left:-35%;top:47%;width:170%;height:2px;opacity:.7;transform:rotate(-26deg);background:linear-gradient(90deg,transparent,#8b5dff 35%,#f7f0ff 48%,#52d7ff 62%,transparent);box-shadow:0 0 6px #8f4fff,0 0 12px #73d7ff;pointer-events:none}
+.uv-emblem.is-lit .uv-ray{animation:uv-sweep 7s ease-in-out infinite}
+.uv-emblem.is-lit .uv-light{animation:uv-glow 7s ease-in-out infinite}
+.uv-word{color:#bcb0ff;text-shadow:0 0 22px #826bff5c}
+@keyframes uv-sweep{0%{transform:translateY(39px) rotate(-26deg);opacity:0}8%{opacity:.9}24%{opacity:.95}37%{transform:translateY(-39px) rotate(-26deg);opacity:0}38%,100%{transform:translateY(-39px) rotate(-26deg);opacity:0}}
+@keyframes uv-glow{0%,43%,100%{opacity:.55}20%{opacity:1}}
+.uv-hero-grid figure:hover{border-color:#6aacf1;box-shadow:0 12px 30px #0007,0 0 12px #5d79d72a}
+@media(max-width:760px){.brand-symbol{width:43px;height:43px;flex-basis:43px}.uv-hero{padding-top:24px}.hero-uv-intro .uv-emblem{width:65px;height:52px}.uv-name{font-size:24px}.uv-intro{gap:11px}.uv-hero-label .kicker{font-size:11px}.uv-hero-label>span{font-size:9px}}
+@media(prefers-reduced-motion:reduce){.uv-emblem.is-lit .uv-ray,.uv-emblem.is-lit .uv-light,.brand-symbol::after{animation:none}.brand-symbol video{display:none}}
+.hero-label{width:fit-content;max-width:calc(100% - 16px);margin:8px 0 0 auto;padding:6px 9px;border-color:#375465;border-radius:5px;box-shadow:none;background:#12232eab}
+.hero-label b{font-size:10px;line-height:1.4;font-weight:600}
+.hero-label span{font-size:9px;line-height:1.4;margin-top:2px}
+.uv-heading{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.new-badge{position:relative;display:inline-flex;align-items:center;gap:6px;overflow:hidden;padding:5px 9px;border:1px solid #82dcff99;border-radius:4px;color:#d9f6ff;background:#152d40;font-size:10px;font-weight:800;letter-spacing:.13em;white-space:nowrap;animation:new-badge-pulse 4s ease-in-out infinite}
+.new-signal{width:6px;height:6px;border-radius:50%;background:#7de5ff;box-shadow:0 0 8px #56d7ff}
+.new-badge::after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,#b5efff65 50%,transparent 70%);transform:translateX(-120%);animation:new-badge-sweep 4s ease-in-out infinite;pointer-events:none}
+@keyframes new-badge-pulse{0%,100%{box-shadow:0 0 0 #56d7ff00}35%,55%{box-shadow:0 0 15px #56d7ff72;border-color:#c4f3ff}}
+@keyframes new-badge-sweep{0%,25%{transform:translateX(-120%)}65%,100%{transform:translateX(120%)}}
+@media(prefers-reduced-motion:reduce){.new-badge,.new-badge::after{animation:none}}
+/* A brief optical scan, tinted by the actual production technique. */
+.scan-target{position:relative;overflow:hidden}
+.scan-target[data-scan-kind="uv"]{--scan-color:#bc83ff;--scan-core:#f0d7ff;--scan-halo:#8d43ff}
+.scan-target[data-scan-kind="laser"]{--scan-color:#48bdff;--scan-core:#d4f7ff;--scan-halo:#087aff}
+.scan-target>.laser-scan{position:absolute!important;inset:0!important;display:block!important;width:auto!important;height:auto!important;padding:0!important;margin:0!important;border:0!important;border-radius:inherit!important;background:none!important;overflow:hidden;pointer-events:none;z-index:5;opacity:0}
+.laser-scan::after{content:'';position:absolute;left:-3%;width:106%;height:2px;top:0;background:linear-gradient(90deg,transparent,var(--scan-color) 7%,var(--scan-core) 48%,var(--scan-color) 93%,transparent);box-shadow:0 0 7px 2px var(--scan-color),0 0 20px 4px var(--scan-halo);transform:translateY(-8px);pointer-events:none}
+.scan-target.is-scanning>.laser-scan{animation:scan-opacity .85s ease-out both}
+.scan-target.is-scanning>.laser-scan::after{animation:scan-travel .85s cubic-bezier(.2,.6,.35,1) both}
+@keyframes scan-opacity{0%,100%{opacity:0}12%,80%{opacity:.95}}
+@keyframes scan-travel{from{top:0}to{top:100%}}
+.lightimage-frame{position:relative;width:fit-content;max-width:100%;margin:auto;border-radius:5px;overflow:hidden}
+.lightimage-frame img{display:block}
+#nav a.scan-target{display:block;border-radius:4px}
+@media(prefers-reduced-motion:reduce){.scan-target.is-scanning>.laser-scan,.scan-target.is-scanning>.laser-scan::after{animation:none}}
+/* Reserve a separate, touch-friendly close control above every enlarged photo. */
+#lightbox{padding:10px 14px 18px;max-height:92vh;max-height:92dvh;isolation:isolate}
+#lightbox #close{position:sticky;top:0;right:auto;display:grid;place-items:center;margin:0 0 10px auto;padding:0;width:44px;height:44px;min-width:44px;min-height:44px;z-index:20;background:#142637;color:#fff;border:1px solid #a2d9ed;font-size:30px;font-weight:600;box-shadow:0 3px 12px #0007}
+#lightbox #close:hover,#lightbox #close:focus-visible{background:#27566b;border-color:#fff}
+#lightbox .lightimage-frame{z-index:0}
+#lightbox img{max-height:min(72vh,calc(92dvh - 155px))}
+@media(max-width:760px){#lightbox{padding:8px 10px 16px}#lightbox #close{width:48px;height:48px;margin-bottom:8px}}

@@ -1,0 +1,11 @@
+.laser-expertise .service-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:17px}
+.laser-expertise .laser-card{display:flex;flex-direction:column;min-width:0}
+.laser-expertise .laser-card .service-img{height:235px;min-height:0;background:#0e141c}
+.laser-expertise .laser-card .service-img img{object-fit:contain;width:100%;height:100%}
+.laser-expertise .service-pair{display:grid;grid-template-columns:1fr 1fr;gap:2px;overflow:hidden}
+.laser-expertise .laser-card .laser-standalone{width:100%;background:radial-gradient(ellipse at 50% 50%,#28343f,#151c24)}
+.laser-expertise .laser-card .service-body{padding:22px;display:flex;flex-direction:column;flex:1}
+.laser-expertise .laser-card .service-body p{min-height:0;flex:1}
+.laser-expertise .laser-card .pick{margin-top:18px}
+.laser-work img{object-fit:contain;background:#151b22}
+@media(max-width:760px){.laser-expertise .service-grid{grid-template-columns:1fr}.laser-expertise .laser-card .service-img{height:218px}.laser-expertise .laser-card .service-body{padding:18px}.laser-expertise .laser-card .service-body p{font-size:13px}}

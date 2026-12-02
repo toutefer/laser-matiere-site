@@ -1,0 +1,12 @@
+.zoomable{cursor:zoom-in;position:relative}
+.zoomable::before{content:'↗';position:absolute;right:12px;top:12px;font-size:18px;z-index:3;display:grid;place-items:center;width:31px;height:31px;border-radius:50%;border:1px solid #d5edf398;background:#0e1724c9;color:#fff;transition:background .2s}
+.zoomable:hover::before,.zoomable:focus-visible::before{background:#337c94}
+.zoomable:focus-visible{outline:3px solid #56d7ff;outline-offset:4px}
+.zoomable img{transition:transform .25s}
+.studio-img{object-fit:contain!important;background:#202831}
+#lightoriginal[hidden]{display:none}
+#lightoriginal{display:block;text-align:center;margin:10px auto 0;background:none;border:0;color:#56d7ff;font-weight:700;font-size:13px;line-height:1.5;padding:11px 6px;max-width:100%;cursor:pointer}
+#lightoriginal[hidden]{display:none}
+.tech-picture .studio-img{object-fit:contain!important}
+.zoomable:hover img{transform:scale(1.02)}
+@media(max-width:760px){.zoomable::before{width:25px;height:25px;top:8px;right:8px;font-size:15px}}
