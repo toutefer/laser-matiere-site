@@ -472,18 +472,12 @@ validatePreview.disabled=!!trace;motifTools.hidden=!!trace;const active=!!trace,
           photos.reduce((total,p)=>total+sourceFiles.get(p.image).size,0)<=budget;
         const files=[];
         for(const p of photos)files.push(await quoteImage(p.image,p.role,sourcesFit?budget:Math.floor(budget/photos.length)));
-        const fields=document.createDocumentFragment();
-        for(const [index,photo] of files.entries()){
-          const input=document.createElement('input');
-          input.type='file';input.hidden=true;
-          input.name=photos[index].role;
-          input.dataset.quotePhoto='true';
-          attachFile(input,photo);
-          fields.append(input);
+        const entries=Object.create(null);
+        for(const imageFile of [...files,file]){
+          entries[imageFile.name]=new Uint8Array(await imageFile.arrayBuffer());
         }
-        quoteForm.querySelectorAll('[data-quote-photo]').forEach(input=>input.remove());
-        quoteForm.append(fields);
-        attachFile(quoteFile,file);
+        const archive=new File([QuoteArchive.zipSync(entries,{level:0})],'photos-devis-UV.zip',{type:'application/zip'});
+        attachFile(quoteFile,archive);
         quoteForm.querySelector('[name="Quantite"]').value=$('estimate-qty').value;$('quote-material').value=$('object-type').value;$('quote-technique').value='Impression UV';
         $('quote-surface').value=$('surface').selectedOptions[0].textContent;
         $('quote-finish').value=$('finish').selectedOptions[0].textContent;
@@ -523,7 +517,7 @@ validatePreview.disabled=!!trace;motifTools.hidden=!!trace;const active=!!trace,
     const body=[...data].filter(([key,value])=>typeof value==='string' && !key.startsWith('_') && value)
       .map(([key,value])=>key+' : '+value).join('\n');
     const intro=document.createElement('p');
-    intro.textContent='Envoi par e-mail : enregistrez les images ci-dessous, puis joignez-les au message préparé.';
+    intro.textContent='Envoi par e-mail : enregistrez le dossier ZIP, puis joignez-le au message préparé.';
     alternatives.append(intro);
     for(const file of files){
       const link=document.createElement('a');
@@ -538,7 +532,7 @@ validatePreview.disabled=!!trace;motifTools.hidden=!!trace;const active=!!trace,
     alternatives.append(mail);
     if(navigator.canShare?.({files})){
       const share=document.createElement('button');share.type='button';share.className='btn';
-      share.textContent='Partager les images avec ma messagerie';
+      share.textContent='Partager le dossier photo avec ma messagerie';
       share.onclick=async()=>{
         try{await navigator.share({files,title:subject,text:'Destinataire : '+address+'\n'+body})}
         catch(error){if(error.name!=='AbortError')sendStatus.textContent='Enregistrez les images puis ouvrez le message ci-dessous.'}
@@ -546,35 +540,39 @@ validatePreview.disabled=!!trace;motifTools.hidden=!!trace;const active=!!trace,
       alternatives.prepend(share);
     }
   }
-  quoteForm.addEventListener('submit',async e=>{
-    e.preventDefault();
-    if(sending)return;
-    if(!quoteFile.files.length||!quoteForm.querySelector('[data-quote-photo]')?.files.length){
-      sendStatus.textContent='Images manquantes. Fermez cette fenêtre et préparez à nouveau le devis.';return;
+  $('quote-backup').addEventListener('click',()=>{
+    if(quoteForm.reportValidity())offerEmail(new FormData(quoteForm));
+  });
+  let waitingTimer;
+  function resetSubmission(){
+    clearTimeout(waitingTimer);
+    sending=false;
+    sendButton.disabled=false;
+    $('quote-close').disabled=false;
+    sendButton.textContent='Envoyer mon devis avec les images ↗';
+  }
+  window.addEventListener('pageshow',resetSubmission);
+  quoteForm.addEventListener('submit',e=>{
+    if(sending){e.preventDefault();return}
+    const archive=quoteFile.files[0];
+    if(!archive || archive.size===0 || archive.size>=10000000){
+      e.preventDefault();
+      sendStatus.textContent='Le dossier photo est manquant ou trop volumineux. Fermez cette fenêtre et préparez à nouveau le devis.';
+      return;
     }
     const data=new FormData(quoteForm);
-    data.delete('_next');
     clearAlternatives();
-    sending=true;sendButton.disabled=true;$('quote-close').disabled=true;
-    sendButton.textContent='Envoi de la demande…';sendStatus.textContent='Transmission des images en cours…';
-    const controller=new AbortController();
-    const timeout=setTimeout(()=>controller.abort(),45000);
-    try{
-      const response=await fetch(quoteForm.action.replace('formsubmit.co/','formsubmit.co/ajax/'),{
-        method:'POST',body:data,headers:{Accept:'application/json'},signal:controller.signal
-      });
-      const result=await response.json();
-      if(!response.ok || String(result.success)!=='true')throw Error('Demande non confirmée');
-      quoteDialog.close();
-      status('Votre demande a été prise en charge par le service d’envoi.');
-      window.location.assign('?devis=envoye');
-    }catch{
-      sendStatus.textContent='Envoi non confirmé. Votre projet est toujours ici. Vous pouvez réessayer ou utiliser votre messagerie ci-dessous.';
+    sending=true;
+    sendButton.disabled=true;
+    $('quote-close').disabled=true;
+    sendButton.textContent='Envoi de la demande…';
+    sendStatus.textContent='Envoi du devis et du dossier photo…';
+    waitingTimer=setTimeout(()=>{
+      resetSubmission();
+      sendStatus.textContent='La confirmation tarde. Vérifiez la réception avant un second envoi. Vous pouvez aussi enregistrer le dossier photo ci-dessous.';
       offerEmail(data);
-    }finally{
-      clearTimeout(timeout);sending=false;sendButton.disabled=false;$('quote-close').disabled=false;
-      sendButton.textContent='Envoyer mon devis avec les images ↗';
-    }
+    },45000);
+    // Let the browser post the file to the native multipart endpoint.
   });
   maskUI();defaults();
   if(new URLSearchParams(location.search).get('devis')==='envoye'){
@@ -589,3 +587,4 @@ validatePreview.disabled=!!trace;motifTools.hidden=!!trace;const active=!!trace,
     status('Importez une photo de votre objet pour commencer.');
   }
 })();
+
