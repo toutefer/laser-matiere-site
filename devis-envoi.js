@@ -18,7 +18,6 @@ document.querySelectorAll('form[data-devis]').forEach(form => {
     if (timer !== undefined) { event.preventDefault(); return; }
     checkSize();
     if (!form.reportValidity()) { event.preventDefault(); return; }
-    window.alert('Vous allez être redirigé vers la page de vérification. Cochez « Je ne suis pas un robot ».\n\nMême après la coche verte, gardez la page ouverte jusqu’au message « Demande transmise ». Vous pourrez alors la fermer.');
     button.disabled = true;
     const began = Date.now();
     const clock = document.createElement('span');
