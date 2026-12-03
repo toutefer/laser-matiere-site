@@ -507,7 +507,16 @@ validatePreview.disabled=!!trace;motifTools.hidden=!!trace;const active=!!trace,
     if(!quoteFile.files.length||!quoteForm.querySelector('[data-quote-photo]')?.files.length){e.preventDefault();$('quote-error').textContent='La simulation est manquante. Fermez cette fenêtre et préparez à nouveau votre devis.';return}
     $('quote-submit').disabled=true;$('quote-submit').textContent='Envoi de la demande…';
   });
-  if(new URLSearchParams(location.search).get('devis')==='envoye')status('Merci ! Votre demande de devis a été transmise au service d’envoi.');
   maskUI();defaults();
-  status('Importez une photo de votre objet pour commencer.');
+  if(new URLSearchParams(location.search).get('devis')==='envoye'){
+    const confirmation=document.createElement('p');
+    confirmation.setAttribute('role','status');
+    confirmation.className='sim-card';
+    confirmation.textContent='Merci ! Votre demande de devis a été transmise au service d’envoi. Vous pouvez fermer cette page.';
+    document.querySelector('.sim-main').prepend(confirmation);
+    status(confirmation.textContent);
+    confirmation.scrollIntoView({block:'center'});
+  }else{
+    status('Importez une photo de votre objet pour commencer.');
+  }
 })();
