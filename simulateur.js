@@ -471,7 +471,7 @@ validatePreview.disabled=!!trace;motifTools.hidden=!!trace;const active=!!trace,
         const sourcesFit=photos.every(p=>sourceFiles.has(p.image)) &&
           photos.reduce((total,p)=>total+sourceFiles.get(p.image).size,0)<=budget;
         const files=[];
-        for(const p of photos)files.push(await quoteImage(p.image,p.role,sourcesFit?budget:Math.floor(budget/photos.length)));
+        for(const p of photos)files.push(await quoteImage(p.image,p.role,Math.min(p.image===object?850000:budget,sourcesFit?budget:Math.floor(budget/photos.length))));
         const entries=Object.create(null);
         for(const imageFile of [...files,file]){
           entries[imageFile.name]=new Uint8Array(await imageFile.arrayBuffer());
@@ -543,9 +543,9 @@ validatePreview.disabled=!!trace;motifTools.hidden=!!trace;const active=!!trace,
   $('quote-backup').addEventListener('click',()=>{
     if(quoteForm.reportValidity())offerEmail(new FormData(quoteForm));
   });
-  let waitingTimer;
+
   function resetSubmission(){
-    clearTimeout(waitingTimer);
+    $('quote-backup').hidden=true;
     sending=false;
     sendButton.disabled=false;
     $('quote-close').disabled=false;
@@ -560,20 +560,15 @@ validatePreview.disabled=!!trace;motifTools.hidden=!!trace;const active=!!trace,
       sendStatus.textContent='Le dossier photo est manquant ou trop volumineux. Fermez cette fenêtre et préparez à nouveau le devis.';
       return;
     }
-    const data=new FormData(quoteForm);
     clearAlternatives();
     sending=true;
     sendButton.disabled=true;
     $('quote-close').disabled=true;
     sendButton.textContent='Envoi de la demande…';
     sendStatus.textContent='Envoi du devis et du dossier photo…';
-    waitingTimer=setTimeout(()=>{
-      resetSubmission();
-      sendStatus.textContent='La confirmation tarde. Vérifiez la réception avant un second envoi. Vous pouvez aussi enregistrer le dossier photo ci-dessous.';
-      offerEmail(data);
-    },45000);
     // Let the browser post the file to the native multipart endpoint.
   });
+  quoteForm.addEventListener('devis-attente',()=>{$('quote-backup').hidden=false});
   maskUI();defaults();
   if(new URLSearchParams(location.search).get('devis')==='envoye'){
     const confirmation=document.createElement('p');
