@@ -234,7 +234,13 @@ validatePreview.disabled=!!trace;motifTools.hidden=!!trace;const active=!!trace,
   const number=id=>Number($(id).value),clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
   const status=message=>{$('sim-status').textContent=message};
   function loadImage(src){return new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(new Error('Impossible de lire cette image.'));img.src=src})}
+  const sourceFiles=new WeakMap();
   async function loadFile(file){
+    const image=await decodeFile(file);
+    sourceFiles.set(image,file);
+    return image;
+  }
+  async function decodeFile(file){
     if(!file||(!file.type.startsWith('image/')&&!/\.(jpe?g|png|webp|gif|bmp|heic|heif|avif)$/i.test(file.name||'')))throw Error('Choisissez un fichier image JPG, PNG ou WebP.');
     if(file.size>35*1024*1024)throw Error('Cette image dépasse 35 Mo. Choisissez un fichier plus léger.');
     if(typeof createImageBitmap==='function'){try{return await createImageBitmap(file)}catch{}}
@@ -422,18 +428,62 @@ validatePreview.disabled=!!trace;motifTools.hidden=!!trace;const active=!!trace,
   $('download').addEventListener('click',()=>{if(!object){status('Importez d’abord votre objet.');return}render(true);canvas.toBlob(blob=>{if(!blob){status('Impossible de créer le fichier.');return}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='laser-matieres-apercu.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);status('Aperçu préparé. Vous pourrez le joindre à votre demande de devis.')},'image/png');render()});
   $('share-preview').addEventListener('click',()=>{if(!object)return;render(true);canvas.toBlob(async blob=>{if(!blob)return;const file=new File([blob],'laser-matieres-apercu.jpg',{type:'image/jpeg'});try{if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:'Mon aperçu Laser & Matières'});return}}catch(e){if(e.name==='AbortError')return}const url=URL.createObjectURL(file),a=document.createElement('a');a.href=url;a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),4000);status('Image enregistrée pour pouvoir la partager.')},'image/jpeg',.92);render()});
   const quoteDialog=$('simulation-quote'),quoteForm=$('simulation-quote-form'),quoteFile=$('quote-file');let quotePreviewUrl=null;
+  // Stay below the mail service's combined 10 MB limit.
+  async function quoteImage(image,role,maxBytes){
+    const source=sourceFiles.get(image);
+    if(source && source.size<=maxBytes){
+      const name=(source.name||'image').replace(/[^a-zA-Z0-9._-]/g,'-').slice(-110);
+      return new File([source],role+'-'+name,{type:source.type});
+    }
+    const copy=document.createElement('canvas');
+    const width=imageWidth(image),height=imageHeight(image);
+    let scale=Math.min(1,2400/Math.max(width,height));
+    while(true){
+      copy.width=Math.max(1,Math.round(width*scale));
+      copy.height=Math.max(1,Math.round(height*scale));
+      copy.getContext('2d').drawImage(image,0,0,copy.width,copy.height);
+      const blob=await new Promise(resolve=>copy.toBlob(resolve,'image/webp',.94));
+      if(!blob)throw Error('Image illisible');
+      if(blob.size<=maxBytes)return new File([blob],role+(blob.type==='image/webp'?'.webp':'.png'),{type:blob.type});
+      if(Math.max(copy.width,copy.height)<=1)throw Error('Image trop lourde');
+      scale*=.75;
+    }
+  }
+  function attachFile(input,file){
+    const transfer=new DataTransfer();
+    transfer.items.add(file);
+    input.files=transfer.files;
+    if(input.files[0]?.size!==file.size)throw Error('Pièce jointe indisponible');
+  }
   $('send-quote').addEventListener('click',()=>{
     if(trace){status('Validez ou annulez votre tracé avant de demander un devis.');$('mask-done').scrollIntoView({block:'center',behavior:'smooth'});return}
     if(!object||demo){status('Importez la photo de votre objet avant de demander un devis.');$('object-file').scrollIntoView({block:'center',behavior:'smooth'});return}
     if(!layers.some(l=>l.mode==='image'&&l.design||l.mode==='text'&&l.settings['print-text'].trim())){status('Ajoutez un motif ou un texte avant de demander un devis.');$('design-file').scrollIntoView({block:'center',behavior:'smooth'});return}
     const button=$('send-quote');button.disabled=true;status('Préparation de votre simulation pour le devis…');
     render(true);
-    canvas.toBlob(blob=>{
-      button.disabled=false;
-      if(!blob){status('Impossible de préparer la simulation. Veuillez réessayer.');return}
+    const photos=[{image:object,role:'01-support-vierge'},...layers.flatMap((layer,i)=>layer.mode==='image'&&layer.design?[{image:layer.design,role:'02-visuel-'+(i+1)}]:[])];
+    canvas.toBlob(async blob=>{
+      if(!blob){button.disabled=false;status('Impossible de préparer la simulation. Veuillez réessayer.');return}
       try{
-        const file=new File([blob],'simulation-laser-matieres.jpg',{type:'image/jpeg'}),transfer=new DataTransfer();transfer.items.add(file);quoteFile.files=transfer.files;
-        if(quoteFile.files.length!==1||quoteFile.files[0].size!==file.size)throw Error();
+        const file=new File([blob],'03-rendu-final.jpg',{type:'image/jpeg'});
+        const budget=9500000-file.size;
+        if(budget<=0)throw Error('Aperçu trop lourd');
+        const sourcesFit=photos.every(p=>sourceFiles.has(p.image)) &&
+          photos.reduce((total,p)=>total+sourceFiles.get(p.image).size,0)<=budget;
+        const files=[];
+        for(const p of photos)files.push(await quoteImage(p.image,p.role,sourcesFit?budget:Math.floor(budget/photos.length)));
+        const fields=document.createDocumentFragment();
+        for(const [index,photo] of files.entries()){
+          const input=document.createElement('input');
+          input.type='file';input.hidden=true;
+          input.name=photos[index].role;
+          input.dataset.quotePhoto='true';
+          attachFile(input,photo);
+          fields.append(input);
+        }
+        quoteForm.querySelectorAll('[data-quote-photo]').forEach(input=>input.remove());
+        quoteForm.append(fields);
+        attachFile(quoteFile,file);
         quoteForm.querySelector('[name="Quantite"]').value=$('estimate-qty').value;$('quote-material').value=$('object-type').value;$('quote-technique').value='Impression UV';
         $('quote-surface').value=$('surface').selectedOptions[0].textContent;
         $('quote-finish').value=$('finish').selectedOptions[0].textContent;
@@ -442,16 +492,19 @@ validatePreview.disabled=!!trace;motifTools.hidden=!!trace;const active=!!trace,
         const uv=`Sous-couche blanche UV : ${$('white-uv').checked?'souhaitée':'sans blanc (aperçu indicatif)'}`;
         const price=estimatePrice();$('quote-description').value=[description,motif,...dims,uv,price.amount===null?'Tarif sur devis':`Tarif approximatif : ${price.amount} € hors fourniture et livraison`].filter(Boolean).join('\n');
         if(quotePreviewUrl)URL.revokeObjectURL(quotePreviewUrl);quotePreviewUrl=URL.createObjectURL(blob);$('quote-thumb').src=quotePreviewUrl;
-        $('attachment-info').textContent=`${file.name} · ${(file.size/1024).toFixed(0)} Ko`;$('quote-error').textContent='';$('quote-submit').disabled=false;$('quote-submit').textContent='Envoyer mon devis avec la photo ↗';
-        quoteDialog.showModal();status('Simulation prête : la photo est jointe automatiquement au devis.');
-      }catch{status('Ce navigateur ne permet pas de joindre automatiquement la simulation. Ouvrez la page dans Chrome ou Safari et réessayez.')}
+        $('attachment-info').textContent=[...files,file].map(f=>f.name).join(' · ');
+        $('quote-error').textContent='';$('quote-submit').disabled=false;
+        $('quote-submit').textContent='Envoyer mon devis avec les images ↗';
+        quoteDialog.showModal();status('Les images de votre projet sont jointes au devis.');
+      }catch{status('Impossible de joindre les images. Réessayez dans Chrome ou Safari.')}
+      finally{button.disabled=false}
     },'image/jpeg',.92);
     render();
   });
   $('quote-close').addEventListener('click',()=>quoteDialog.close());
   quoteDialog.addEventListener('click',e=>{if(e.target===quoteDialog)quoteDialog.close()});
   quoteForm.addEventListener('submit',e=>{
-    if(!quoteFile.files.length){e.preventDefault();$('quote-error').textContent='La simulation est manquante. Fermez cette fenêtre et préparez à nouveau votre devis.';return}
+    if(!quoteFile.files.length||!quoteForm.querySelector('[data-quote-photo]')?.files.length){e.preventDefault();$('quote-error').textContent='La simulation est manquante. Fermez cette fenêtre et préparez à nouveau votre devis.';return}
     $('quote-submit').disabled=true;$('quote-submit').textContent='Envoi de la demande…';
   });
   if(new URLSearchParams(location.search).get('devis')==='envoye')status('Merci ! Votre demande de devis a été transmise au service d’envoi.');
