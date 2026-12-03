@@ -502,10 +502,79 @@ validatePreview.disabled=!!trace;motifTools.hidden=!!trace;const active=!!trace,
     render();
   });
   $('quote-close').addEventListener('click',()=>quoteDialog.close());
-  quoteDialog.addEventListener('click',e=>{if(e.target===quoteDialog)quoteDialog.close()});
-  quoteForm.addEventListener('submit',e=>{
-    if(!quoteFile.files.length||!quoteForm.querySelector('[data-quote-photo]')?.files.length){e.preventDefault();$('quote-error').textContent='La simulation est manquante. Fermez cette fenêtre et préparez à nouveau votre devis.';return}
-    $('quote-submit').disabled=true;$('quote-submit').textContent='Envoi de la demande…';
+  quoteDialog.addEventListener('click',e=>{if(!sending && e.target===quoteDialog)quoteDialog.close()});
+  const sendButton=$('quote-submit'),sendStatus=$('quote-error');
+  const alternatives=document.createElement('div');
+  alternatives.className='sim-help';
+  sendButton.after(alternatives);
+  let sending=false,downloadUrls=[];
+  function clearAlternatives(){
+    alternatives.replaceChildren();
+    downloadUrls.forEach(url=>URL.revokeObjectURL(url));
+    downloadUrls=[];
+  }
+  quoteDialog.addEventListener('close',clearAlternatives);
+  quoteDialog.addEventListener('cancel',e=>{if(sending)e.preventDefault()});
+  function offerEmail(data){
+    clearAlternatives();
+    const files=[...data.values()].filter(value=>value instanceof File && value.size);
+    const address='laser.matiere@gmail.com';
+    const subject='Demande de devis UV — '+data.get('Objet à personnaliser');
+    const body=[...data].filter(([key,value])=>typeof value==='string' && !key.startsWith('_') && value)
+      .map(([key,value])=>key+' : '+value).join('\n');
+    const intro=document.createElement('p');
+    intro.textContent='Envoi par e-mail : enregistrez les images ci-dessous, puis joignez-les au message préparé.';
+    alternatives.append(intro);
+    for(const file of files){
+      const link=document.createElement('a');
+      link.href=URL.createObjectURL(file);downloadUrls.push(link.href);
+      link.download=file.name;link.textContent='Enregistrer '+file.name;
+      link.style.cssText='display:block;padding:6px;overflow-wrap:anywhere;text-decoration:underline';
+      alternatives.append(link);
+    }
+    const mail=document.createElement('a');mail.className='btn cta';
+    mail.href='mailto:'+address+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+    mail.textContent='Ouvrir mon e-mail pour l’atelier';
+    alternatives.append(mail);
+    if(navigator.canShare?.({files})){
+      const share=document.createElement('button');share.type='button';share.className='btn';
+      share.textContent='Partager les images avec ma messagerie';
+      share.onclick=async()=>{
+        try{await navigator.share({files,title:subject,text:'Destinataire : '+address+'\n'+body})}
+        catch(error){if(error.name!=='AbortError')sendStatus.textContent='Enregistrez les images puis ouvrez le message ci-dessous.'}
+      };
+      alternatives.prepend(share);
+    }
+  }
+  quoteForm.addEventListener('submit',async e=>{
+    e.preventDefault();
+    if(sending)return;
+    if(!quoteFile.files.length||!quoteForm.querySelector('[data-quote-photo]')?.files.length){
+      sendStatus.textContent='Images manquantes. Fermez cette fenêtre et préparez à nouveau le devis.';return;
+    }
+    const data=new FormData(quoteForm);
+    data.delete('_next');
+    clearAlternatives();
+    sending=true;sendButton.disabled=true;$('quote-close').disabled=true;
+    sendButton.textContent='Envoi de la demande…';sendStatus.textContent='Transmission des images en cours…';
+    const controller=new AbortController();
+    const timeout=setTimeout(()=>controller.abort(),45000);
+    try{
+      const response=await fetch(quoteForm.action.replace('formsubmit.co/','formsubmit.co/ajax/'),{
+        method:'POST',body:data,headers:{Accept:'application/json'},signal:controller.signal
+      });
+      const result=await response.json();
+      if(!response.ok || String(result.success)!=='true')throw Error('Demande non confirmée');
+      quoteDialog.close();
+      status('Votre demande a été prise en charge par le service d’envoi.');
+      window.location.assign('?devis=envoye');
+    }catch{
+      sendStatus.textContent='Envoi non confirmé. Votre projet est toujours ici. Vous pouvez réessayer ou utiliser votre messagerie ci-dessous.';
+      offerEmail(data);
+    }finally{
+      clearTimeout(timeout);sending=false;sendButton.disabled=false;$('quote-close').disabled=false;
+      sendButton.textContent='Envoyer mon devis avec les images ↗';
+    }
   });
   maskUI();defaults();
   if(new URLSearchParams(location.search).get('devis')==='envoye'){
