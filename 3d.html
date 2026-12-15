@@ -33,7 +33,18 @@
         @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
     </style>
 <link rel="canonical" href="https://toutefer.github.io/laser-matiere-site/3d.html">
-</head>
+<style>
+main a:has(img){display:block;cursor:zoom-in}
+html:has(#photos3d[open]){overflow:hidden}
+#photos3d{background:#090d13;color:white;margin:0;border:none;padding:0;width:100%;height:100vh;height:100dvh;max-width:none;max-height:none}
+#photos3d[open]{display:grid;grid-template-rows:minmax(0,1fr) auto}
+#photos3d section{overflow:auto;overscroll-behavior:contain}
+#photos3d img{width:100%;height:100%;object-fit:contain;cursor:zoom-in;max-width:none;display:block}
+#photos3d .big img{width:200%;height:200%;cursor:zoom-out}
+#photos3d div{display:flex;align-items:center;justify-content:center;gap:clamp(4px,2vw,20px);padding:8px 0 max(8px,env(safe-area-inset-bottom))}
+#photos3d button{font:26px/1 Arial;width:46px;height:46px;border-radius:50%;background:#223045;color:white;cursor:pointer}
+#photos3d output{min-width:60px;text-align:center}
+</style></head>
 <body class="antialiased">
 
     <!-- En-tête / Navigation -->
@@ -83,39 +94,39 @@
 <figure class="bg-gray-800 p-4 rounded-2xl border border-gray-700 laser-glow text-center"><a href="assets/impression-3d/pikachu.webp"><img src="assets/impression-3d/pikachu.webp" alt="Pot à crayons Pikachu, impression 3D de l’atelier" loading="lazy" class="w-full h-64 object-contain rounded-xl mb-3"></a><figcaption>Pot à crayons Pikachu</figcaption></figure>
 <figure class="bg-gray-800 p-4 rounded-2xl border border-gray-700 laser-glow text-center"><a href="assets/impression-3d/profil.webp"><img src="assets/impression-3d/profil.webp" alt="Pot à crayons Pikachu de profil, impression 3D de l’atelier" loading="lazy" class="w-full h-64 object-contain rounded-xl mb-3"></a><figcaption>Pot à crayons Pikachu de profil</figcaption></figure>
             <div class="bg-gray-800 p-4 rounded-2xl border border-gray-700 laser-glow text-center">
-                <img src="assets/images/3D_1.jpg/image9.jpg" alt="Boites personnalisées sur mesure" class="w-full h-64 object-cover rounded-xl mb-3">
+                <a href="assets/images/3D_1.jpg/image9.jpg"><img src="assets/images/3D_1.jpg/image9.jpg" alt="Boites personnalisées sur mesure" class="w-full h-64 object-cover rounded-xl mb-3"></a>
                 <p class="text-xs text-gray-300 font-medium">Boîtes personnalisées sur mesure</p>
             </div>
             <div class="bg-gray-800 p-4 rounded-2xl border border-gray-700 laser-glow text-center">
-                <img src="assets/images/3D_1.jpg/image8.jpg" alt="Boites personnalisées" class="w-full h-64 object-cover rounded-xl mb-3">
+                <a href="assets/images/3D_1.jpg/image8.jpg"><img src="assets/images/3D_1.jpg/image8.jpg" alt="Boites personnalisées" class="w-full h-64 object-cover rounded-xl mb-3"></a>
                 <p class="text-xs text-gray-300 font-medium">Conception en volume</p>
             </div>
             <div class="bg-gray-800 p-4 rounded-2xl border border-gray-700 laser-glow text-center">
-                <img src="assets/images/3D_1.jpg/image1.png" alt="Masque Spider-Man allumé rouge" class="w-full h-64 object-cover rounded-xl mb-3">
+                <a href="assets/images/3D_1.jpg/image1.png"><img src="assets/images/3D_1.jpg/image1.png" alt="Masque Spider-Man allumé rouge" class="w-full h-64 object-cover rounded-xl mb-3"></a>
                 <p class="text-xs text-gray-300 font-medium">Masque Spider-Man lumineux</p>
             </div>
             <div class="bg-gray-800 p-4 rounded-2xl border border-gray-700 laser-glow text-center">
-                <img src="assets/images/3D_1.jpg/image2.png" alt="Masque Venom" class="w-full h-64 object-cover rounded-xl mb-3">
+                <a href="assets/images/3D_1.jpg/image2.png"><img src="assets/images/3D_1.jpg/image2.png" alt="Masque Venom" class="w-full h-64 object-cover rounded-xl mb-3"></a>
                 <p class="text-xs text-gray-300 font-medium">Masque Venom</p>
             </div>
             <div class="bg-gray-800 p-4 rounded-2xl border border-gray-700 laser-glow text-center">
-                <img src="assets/images/3D_1.jpg/image3.png" alt="Masque Spider-Man" class="w-full h-64 object-cover rounded-xl mb-3">
+                <a href="assets/images/3D_1.jpg/image3.png"><img src="assets/images/3D_1.jpg/image3.png" alt="Masque Spider-Man" class="w-full h-64 object-cover rounded-xl mb-3"></a>
                 <p class="text-xs text-gray-300 font-medium">Masque Spider-Man</p>
             </div>
             <div class="bg-gray-800 p-4 rounded-2xl border border-gray-700 laser-glow text-center">
-                <img src="assets/images/3D_1.jpg/image4.png" alt="Masque 3D Squid Game" class="w-full h-64 object-cover rounded-xl mb-3">
+                <a href="assets/images/3D_1.jpg/image4.png"><img src="assets/images/3D_1.jpg/image4.png" alt="Masque 3D Squid Game" class="w-full h-64 object-cover rounded-xl mb-3"></a>
                 <p class="text-xs text-gray-300 font-medium">Masque Squid Game</p>
             </div>
             <div class="bg-gray-800 p-4 rounded-2xl border border-gray-700 laser-glow text-center">
-                <img src="assets/images/3D_1.jpg/image5.png" alt="Masque Venom Profil" class="w-full h-64 object-cover rounded-xl mb-3">
+                <a href="assets/images/3D_1.jpg/image5.png"><img src="assets/images/3D_1.jpg/image5.png" alt="Masque Venom Profil" class="w-full h-64 object-cover rounded-xl mb-3"></a>
                 <p class="text-xs text-gray-300 font-medium">Masque Venom (Profil)</p>
             </div>
             <div class="bg-gray-800 p-4 rounded-2xl border border-gray-700 laser-glow text-center">
-                <img src="assets/images/3D_1.jpg/image6.jpg" alt="3D caricatures" class="w-full h-64 object-cover rounded-xl mb-3">
+                <a href="assets/images/3D_1.jpg/image6.jpg"><img src="assets/images/3D_1.jpg/image6.jpg" alt="3D caricatures" class="w-full h-64 object-cover rounded-xl mb-3"></a>
                 <p class="text-xs text-gray-300 font-medium">Figurines & Caricatures 3D</p>
             </div>
             <div class="bg-gray-800 p-4 rounded-2xl border border-gray-700 laser-glow text-center">
-                <img src="assets/images/3D_1.jpg/image7.jpg" alt="Porte manette playstation" class="w-full h-64 object-cover rounded-xl mb-3">
+                <a href="assets/images/3D_1.jpg/image7.jpg"><img src="assets/images/3D_1.jpg/image7.jpg" alt="Porte manette playstation" class="w-full h-64 object-cover rounded-xl mb-3"></a>
                 <p class="text-xs text-gray-300 font-medium">Porte-manette PlayStation</p>
             </div>
         </div>
@@ -146,5 +157,48 @@
         <p class="text-gray-600 text-xs mt-1">Gravure laser de précision à La Châtaigneraie (Vendée)</p>
     </footer>
 
+<dialog id="photos3d" aria-label="Impressions 3D en grand">
+<section><img alt=""></section>
+<div><button class="prev" aria-label="Photo précédente">‹</button><output aria-live="polite"></output><button class="next" aria-label="Photo suivante">›</button><button class="zoom" aria-label="Agrandir">+</button><button autofocus class="quit" aria-label="Fermer">×</button></div>
+</dialog>
+<script>(()=>{
+const box=document.querySelector('#photos3d'), view=box.querySelector('img'), stage=view.parentElement, zoom=box.querySelector('.zoom');
+const photos=[...document.querySelectorAll('main img')];
+let current=0;
+function scale(big){
+ stage.classList.toggle('big',big);
+ zoom.textContent=big?'−':'+';
+ zoom.setAttribute('aria-label',big?'Réduire':'Agrandir');
+ stage.scrollTo((stage.scrollWidth-stage.clientWidth)/2,(stage.scrollHeight-stage.clientHeight)/2);
+}
+function display(i){
+ current=(i+photos.length)%photos.length;
+ const photo=photos[current];
+ view.src=photo.src;
+ view.alt=photo.alt;
+ box.querySelector('output').textContent=(current+1)+' / '+photos.length;
+ scale(false);
+}
+photos.forEach((photo,i)=>{
+ const link=photo.closest('a');
+ link.setAttribute('aria-label','Agrandir la photo — '+photo.alt);
+ link.setAttribute('aria-haspopup','dialog');
+ link.addEventListener('click',e=>{
+ if(!box.showModal||e.ctrlKey||e.metaKey||e.shiftKey)return;
+ e.preventDefault();
+ display(i);
+ box.showModal();
+ });
+});
+box.querySelector('.quit').onclick=()=>box.close();
+box.querySelector('.prev').onclick=()=>display(current-1);
+box.querySelector('.next').onclick=()=>display(current+1);
+zoom.onclick=view.onclick=()=>scale(!stage.classList.contains('big'));
+box.onkeydown=e=>{
+ if(stage.classList.contains('big'))return;
+ if(e.key==='ArrowLeft')display(current-1);
+ if(e.key==='ArrowRight')display(current+1);
+};
+})();</script>
 </body>
 </html>
